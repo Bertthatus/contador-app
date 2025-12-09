@@ -1,7 +1,9 @@
-jsx
-const MovieCard = ({ item, type, onLike, onReserve, onComment }) => {
+import React, { useState } from 'react';
+import './MovieCards.css';
+
+const MovieCard = ({ item = {}, onLike = () => {}, onComment = () => {} }) => {
   // Estado local para mostrar/ocultar comentarios
-  const [showComments, setShowComments] = useState(false);
+  const [showComments] = useState(false);
   const [commentText, setCommentText] = useState('');
 
 
@@ -24,21 +26,45 @@ const MovieCard = ({ item, type, onLike, onReserve, onComment }) => {
           : '/placeholder-image.jpg'
         } 
         alt={item.title || item.name}
+        className="movie-poster"
       />
       
       {/* Información y acciones */}
       <div className="movie-info">
         <h3>{item.title || item.name}</h3>
-        <p>{item.overview?.substring(0, 150)}...</p>
+        <p className="overview">{(item.overview || '').substring(0, 150)}{(item.overview || '').length > 150 ? '...' : ''}</p>
         
         {/* Botones de interacción */}
         <div className="actions">
-          <button onClick={() => onLike(item.id)}>
+          <button onClick={() => onLike(item.id)} className={`like-btn ${item.liked ? 'liked' : ''}`}>
             ❤️ {item.likes || 0}
           </button>
-          {/* Más botones... */}
         </div>
       </div>
+
+      {showComments && (
+        <div className="comments-section">
+          <form onSubmit={handleCommentSubmit} className="comment-form">
+            <input
+              type="text"
+              value={commentText}
+              onChange={(e) => setCommentText(e.target.value)}
+              placeholder="Escribe un comentario..."
+              className="comment-input"
+            />
+            <button type="submit">Enviar</button>
+          </form>
+          <div className="comments-list">
+            {item.comments?.map((comment, index) => (
+              <div key={index} className="comment">
+                <p>{comment}</p>
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
     </div>
   );
 };
+
+export default MovieCard;
